@@ -1,0 +1,128 @@
+{
+  "status": "OK",
+  "timestamp": "2026-12-29T22:38:48+0700",
+  "model_path": "D:\\uit\\SLM2912\\models\\hf\\qwen2.5-0.5b",
+  "config": {
+    "architectures": [
+      "Qwen2ForCausalLM"
+    ],
+    "model_type": "qwen2",
+    "hidden_size": 896,
+    "intermediate_size": 4864,
+    "num_hidden_layers": 24,
+    "num_attention_heads": 14,
+    "num_key_value_heads": 2,
+    "head_dim": null,
+    "rms_norm_eps": 1e-06,
+    "rope_theta": null,
+    "tie_word_embeddings": true,
+    "vocab_size": 151936,
+    "max_position_embeddings": 32768,
+    "hidden_act": "silu",
+    "torch_dtype": "torch.bfloat16"
+  },
+  "inventory": {
+    "total_params": 494032768,
+    "trainable_params": 494032768,
+    "embedding_params": 136134656,
+    "non_embedding_params_est": 357898112,
+    "tied_embeddings_detected": true,
+    "by_module_pattern": {
+      "down_proj": 104595456,
+      "embed_tokens": 136134656,
+      "gate_proj": 104595456,
+      "k_proj": 2755584,
+      "norm": 43904,
+      "o_proj": 19267584,
+      "q_proj": 19289088,
+      "up_proj": 104595456,
+      "v_proj": 2755584
+    }
+  },
+  "nll_run1": {
+    "per_text": [
+      {
+        "text": "The quick brown fox jumps over the lazy dog.",
+        "loss": 1.5986992120742798,
+        "seq_len": 10,
+        "tok_count": 9
+      },
+      {
+        "text": "In mathematics, a matrix is a rectangular array of numbers.",
+        "loss": 1.456018328666687,
+        "seq_len": 12,
+        "tok_count": 11
+      },
+      {
+        "text": "Quantization reduces model size by using lower precision weights.",
+        "loss": 5.075226783752441,
+        "seq_len": 11,
+        "tok_count": 10
+      },
+      {
+        "text": "The capital of France is Paris and it is known for the Eiffel Tower.",
+        "loss": 1.8641490936279297,
+        "seq_len": 17,
+        "tok_count": 16
+      }
+    ],
+    "mean_nll": 2.4126771273820298,
+    "total_tokens": 46
+  },
+  "nll_run2": {
+    "per_text": [
+      {
+        "text": "The quick brown fox jumps over the lazy dog.",
+        "loss": 1.5986992120742798,
+        "seq_len": 10,
+        "tok_count": 9
+      },
+      {
+        "text": "In mathematics, a matrix is a rectangular array of numbers.",
+        "loss": 1.456018328666687,
+        "seq_len": 12,
+        "tok_count": 11
+      },
+      {
+        "text": "Quantization reduces model size by using lower precision weights.",
+        "loss": 5.075226783752441,
+        "seq_len": 11,
+        "tok_count": 10
+      },
+      {
+        "text": "The capital of France is Paris and it is known for the Eiffel Tower.",
+        "loss": 1.8641490936279297,
+        "seq_len": 17,
+        "tok_count": 16
+      }
+    ],
+    "mean_nll": 2.4126771273820298,
+    "total_tokens": 46
+  },
+  "reproducibility": {
+    "all_per_text_loss_equal": true,
+    "mean_nll_equal": true,
+    "max_abs_diff": 0.0
+  },
+  "memory_after_load": {
+    "allocated_bytes": 996322304,
+    "reserved_bytes": 1040187392,
+    "max_allocated_bytes": 996322304
+  },
+  "memory_after_eval": {
+    "allocated_bytes": 1005890560,
+    "reserved_bytes": 1084227584,
+    "max_allocated_bytes": 1035969536
+  },
+  "env": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "torch": "2.9.1+cu126",
+    "transformers": "5.17.0",
+    "cuda_available": true,
+    "cuda_device": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "device": "cuda",
+    "dtype": "bfloat16"
+  },
+  "wall_seconds": 16.703
+}

@@ -1,0 +1,71 @@
+﻿{
+    "snapshot":  "D:\\\\uit\\\\SLM2912\\\\models\\\\hf\\\\qwen2.5-0.5b",
+    "integrity":  {
+                      "config_num_layers":  24,
+                      "note":  "SHA256 of freshly-downloaded model.safetensors matches the original expected hash (subagent D reported blob 88c14255... was 0 bytes in MegaTok = corrupted). Fresh download verified against expected hash.",
+                      "config_torch_dtype":  "bfloat16",
+                      "config_num_key_value_heads":  2,
+                      "config_hidden_size":  896,
+                      "safetensors_sha256":  "88C142557820CCAD55BB59756BFCFCF891DE9CC6202816BD346445188A0ED342",
+                      "config_architecture":  "Qwen2ForCausalLM",
+                      "config_vocab_size":  151936,
+                      "config_num_attention_heads":  14,
+                      "config_rope_theta":  1000000,
+                      "safetensors_length_mb":  942.32,
+                      "config_tie_word_embeddings":  true
+                  },
+    "revision":  "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "constraints":  {
+                        "inference_run":  false,
+                        "pilot_execution":  false,
+                        "megatok_modified":  false
+                    },
+    "owner":  "Khoa",
+    "date":  "2026-12-29T21:46:14.0586053+07:00",
+    "files":  [
+                  {
+                      "sha256":  "88C142557820CCAD55BB59756BFCFCF891DE9CC6202816BD346445188A0ED342",
+                      "name":  "model.safetensors",
+                      "length":  988097824
+                  },
+                  {
+                      "sha256":  "479DCF0C5286339E41AD3992CD08AE88A467C4187587936248E2B7C96283484B",
+                      "name":  "config.json",
+                      "length":  681
+                  },
+                  {
+                      "sha256":  "8C970692323E3EA0E9B8B0A4DCA79388D31226E41F83C9FD6014804280EBF6E8",
+                      "name":  "generation_config.json",
+                      "length":  138
+                  },
+                  {
+                      "sha256":  "C0382117EA329CDF097041132F6D735924B697924D6F6FC3945713E96CE87539",
+                      "name":  "tokenizer.json",
+                      "length":  7031645
+                  },
+                  {
+                      "sha256":  "C91EFCA15CEFF6E9EE9424DB58A6F59CD41294E550A86CBD07E3C1FB500B34F9",
+                      "name":  "tokenizer_config.json",
+                      "length":  7228
+                  },
+                  {
+                      "sha256":  "CA10D7E9FB3ED18575DD1E277A2579C16D108E32F27439684AFA0E10B1440910",
+                      "name":  "vocab.json",
+                      "length":  2776833
+                  },
+                  {
+                      "sha256":  "599BAB54075088774B1733FDE865D5BD747CBCC7A547C5BC12610E874E26F5E3",
+                      "name":  "merges.txt",
+                      "length":  1671839
+                  },
+                  {
+                      "sha256":  "3C93CBC9F60417337FCBF093DA872007586B9D886B0F0187F21AEC35B869616A",
+                      "name":  "README.md",
+                      "length":  3850
+                  }
+              ],
+    "repo":  "Qwen/Qwen2.5-0.5B",
+    "schema":  "slm2912/r00-manifest/v1",
+    "status":  "R00_RECOVERY_COMPLETE",
+    "host":  "HF hub download via huggingface_hub 1.32.0 (snapshot_download, allow_patterns *.json *.txt *.safetensors *.md LICENSE*)"
+}

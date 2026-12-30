@@ -1,0 +1,65 @@
+{
+  "status": "OK",
+  "timestamp": "2026-12-29T22:40:39+0700",
+  "tests": [
+    {
+      "name": "quadratic_psd",
+      "n": 20,
+      "true_trace": 19.280105590820312,
+      "true_top_eigenvalue": 3.5355679988861084,
+      "true_mean_eigenvalue": 0.9640052795410157,
+      "true_min_eigenvalue": 0.00027411046903580427,
+      "trace_estimate": {
+        "estimate": 19.144718170166016,
+        "std": 6.185213565826416,
+        "sem": 0.2766111493110657,
+        "num_probes": 500
+      },
+      "top_eig_estimate": {
+        "top_eigenvalue": 3.5355684757232666,
+        "num_iters": 300
+      },
+      "trace_rel_error": 0.007022130662953985,
+      "top_eig_rel_error": 1.3486861470440368e-07,
+      "hvp_max_abs_error": 0.0,
+      "hvp_torch_max_abs_error": 2.384185791015625e-07,
+      "directional_curvature_true": 0.9948806762695312,
+      "directional_curvature_via_hvp": 0.9948806762695312,
+      "directional_abs_error": 0.0
+    },
+    {
+      "name": "small_mlp_mse",
+      "n_params": 32,
+      "hessian_symmetry_max_abs_error": 5.960464477539063e-08,
+      "hvp_vs_explicit_max_abs_error": 1.1920928955078125e-07,
+      "true_trace": 2.8937828540802,
+      "trace_estimate": {
+        "estimate": 2.8482260704040527,
+        "std": 2.833958148956299,
+        "sem": 0.12673845887184143,
+        "num_probes": 500
+      },
+      "trace_rel_error": 0.015742986247878683,
+      "true_top_eigenvalue": 1.0038471221923828,
+      "top_eig_estimate": {
+        "top_eigenvalue": 1.0038467645645142,
+        "num_iters": 400
+      },
+      "top_eig_rel_error": 3.5625730327436223e-07
+    },
+    {
+      "name": "activation_weighted_error_identity",
+      "batch": 10000,
+      "empirical_E_norm_dW_x_sq": 19.91204071044922,
+      "trace_dW_Cx_dW_T": 19.91204071044922,
+      "abs_error": 0.0,
+      "rel_error": 0.0,
+      "diag_Cx_approx": 19.98187255859375,
+      "diag_abs_error": 0.06983184814453125,
+      "diag_rel_error": 0.003507016139630639,
+      "magnitude_only_frobenius_sq": 20.01374626159668,
+      "note": "full Cx should match empirical; diag is approximation; magnitude ignores activation distribution"
+    }
+  ],
+  "wall_seconds": 4.041
+}
