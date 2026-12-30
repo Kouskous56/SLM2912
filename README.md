@@ -2,7 +2,7 @@
 
 Project: SLM2912 (independent research project)  
 Owner: Khoa  
-Status: **PREPARATION — NOT STARTED — NOT EXECUTED**
+Status: **ACTIVE RESEARCH COMPLETE (R00-R05, Master Decision 04)** — see `runs/FINAL_SYNTHESIS_REPORT.md`
 
 ---
 
