@@ -2,7 +2,7 @@
 
 Protocol frozen: `spec/R03v2_PROTOCOL_FROZEN.md`. Artifacts: `runs/R03v2_raw.json` (24/24 blocks OK), `runs/R03v2_analysis.json`. Scripts: `src/r03v2_block_study.py`, `src/r03v2_analyze.py`. Peak VRAM + wall in raw JSON.
 
-Changes vs v1: block-level units (24), calibration 8 chunks (was 2), eval target 32 chunks (was 8), trace 50 probes, NEW Fisher-directional S9 (PSD, per-chunk grads), hybrid dev-fit (exploratory).
+Changes vs v1: block-level units (24), calibration 8 chunks (was 2), eval target 32 chunks (was 8), trace 50 probes, NEW S9 chunk-level directional empirical Fisher (NOT diagonal) (PSD, per-chunk grads), hybrid dev-fit (exploratory).
 
 ## INT4 (primary target ΔNLL_eval, 24 blocks)
 | Estimator | ρ | 95% CI | Δρ vs S3 [CI] | Verdict vs S3 |
@@ -15,7 +15,7 @@ Changes vs v1: block-level units (24), calibration 8 chunks (was 2), eval target
 | S6 directional | 0.293 | [−0.201, 0.708] | −0.510 [−1.017, −0.020] | significantly worse |
 | S7 Taylor | 0.197 | [−0.307, 0.635] | −0.606 [−1.098, −0.136] | significantly worse |
 | absgrad | 0.500 | [0.087, 0.782] | −0.303 [−0.741, 0.082] | indistinguishable |
-| S9 Fisher-dir | 0.488 | [0.115, 0.763] | −0.315 [−0.661, −0.026] | significantly worse |
+| S9 chunk-dir empirical Fisher (NOT diag) | 0.488 | [0.115, 0.763] | −0.315 [−0.661, −0.026] | significantly worse |
 | S9trace | 0.396 | [−0.040, 0.704] | −0.407 [−0.779, −0.111] | significantly worse |
 
 ## INT8 (secondary)

@@ -84,9 +84,17 @@ Mirrors MEOW-MegaTok's claim format but **độc lập registry**.
 | R04 within-block interaction | Mean +0.0023, 20/24 positive (super-additive, small) | runs/R04_raw.json |
 | R04 allocation | Hessian allocs worst; activation/S3 best; uniform6 (0.008) ≫ mixed @avg6 | runs/R04_raw.json |
 | R05 dyadic ratio | Rel err ≤9.5e-08; no INT32 overflow in study; no runtime claim | runs/R05_dyadic_raw.json |
-| R03v2 block-level (24 blocks, calib8/eval32) | S3 ρ=0.803 INT4 best; S5 ρ=0.131, S6 ρ=0.293 — paired diffs vs S3 significantly negative (superiority refuted); S1/S2 ρ≈0.62; Fisher ρ=0.488; hybrid exploratory ρ=0.843 dev-fit (S3-dominated) | runs/R03v2_analysis.json + runs/R03v2_CHECKPOINT_REPORT.md |
+| R03v2 block-level (24 blocks, calib8/eval32) | S3 ρ=0.803 INT4 best; S5 ρ=0.131, S6 ρ=0.293 — paired diffs vs S3 significantly negative (superiority refuted); S1/S2 ρ≈0.62; Fisher (S9=chunk-level directional empirical Fisher, NOT diagonal) rho=0.488; hybrid exploratory ρ=0.843 dev-fit (S3-dominated) | runs/R03v2_analysis.json + runs/R03v2_CHECKPOINT_REPORT.md |
 | R04v2 frontier + verification | Negative traces blocks 2/3/21 reproduced (100 probes, new seed); uniform5/7 eval32 = 0.113/0.0020 dominate mixed allocs at matched bytes; S3 best mixed allocator, S6 worst | runs/R04v2_raw.json |
 | FINAL synthesis | Q1 Hessian superiority refuted; H5 refuted; H4 small within-block interaction; H7 operator-level supported. See report. | runs/FINAL_SYNTHESIS_REPORT.md |
+| R06 MD05 audit+frontier (calib-fair/FP32/Lanczos/KL/GGN/diagFisher/D-matrix) | Raw Hessian still non-predictive on fair batch + holdout; B21 negative-trace robust (FP32+Lanczos), B2/B3 endpoint-indefinite but trace sign FP32-sensitive. KL/GGN best rho~0.79-0.81; S3 strong; diagFisher moderate. Oracle headroom exists but S3-calib MCKP does not stably beat uniform; random worst. | runs/R06_CHECKPOINT_REPORT.md + runs/R06_analysis.json |
+
+
+## 5c. Master Decision 05 (2026-12-30) + R06 status
+
+- **MD05 (Independent Research Note 01):** ACTIVE. No Hessian-superiority rescue. P0: calibration-fair Hessian rerun; BF16 HVP FP32 audit (blocks 2,3,21 + controls); dataset revision pinned; weight-restoration integrity. P1: diagonal empirical Fisher (true diag-F, PSD) + KL-sensitivity S12. P2: distortion matrix D(i,b), b in {4..8} + frontier; MCKP vs uniform/random under matched theoretical bits & packed bytes. P3: if trace stays negative after FP32 audit, Lanczos top/bottom eigen + GGN-directional baseline; report lambda_min/lambda_max.
+- **Terminology (MD05):** R03v2 `S9_fisher_b4` = **chunk-level directional empirical Fisher** E_c[(g_c*dW)^2] (PSD, per-chunk grad along quant direction) -- NOT diagonal Fisher. `S9trace_b4` = mean-eigen Fisher surrogate. R06 adds `R06D_diag_fisher_b4` = **diagonal empirical Fisher** sum_j dW_j^2 * E_c[g_{c,j}^2] (true diag-F, PSD).
+- **R06 (DONE, RUNTIME_CONFIRMED):** P0 calib-fair Hessian rerun (batch4 fallback) still shows B2/B3/B21 negative trace; FP32 audit keeps B21 negative (-11241+/-4675) but B2/B3 trace sign becomes inconclusive (CI crosses 0) while Lanczos endpoints are two-sided for B2/B3/B21 (indefinite by endpoints). B23 near-PSD (lambda_min -23). P1: S11 GGN / S12 KL best (rho~0.79-0.81 eval & holdout), S3 strong (0.672 holdout), diag-Fisher moderate (0.486/0.643), raw Hessian near-zero. P2: oracle (eval-leak UB) shows headroom but S3-calib MCKP does not stably beat uniform; random much worse. Artifacts: `runs/R06_raw.json`, `runs/R06P2_raw.json`, `runs/R06_analysis.json`, `runs/R06_CHECKPOINT_REPORT.md`.
 
 ## 6. Evidence rules
 
@@ -94,4 +102,4 @@ Mirrors MEOW-MegaTok's claim format but **độc lập registry**.
 - No claim promoted without artifact.
 - Failing/negative runs preserved.
 - MegaTok numbers used only as **reference context**, not as SLM2912 evidence.
-
+

@@ -19,7 +19,7 @@ Master Decision 04 execution. Model: Qwen2.5-0.5B pinned revision. All numbers R
 - Projection-level v1 (INT4): all estimators ρ≈0.34–0.47, no superiority (target-noise limited).
 - Block-level v2 (INT4, calib 8×256, eval 32×256): S3 forward-NLL ρ=0.803 dominates; S5 mean-trace ρ=0.131, S6 directional ρ=0.293, S7 ρ=0.197 — paired bootstrap CIs of (ρ_est − ρ_S3) exclude 0 in S3's favor. INT8: only S3 retains signal (ρ=0.482).
 - Mechanism: block Hessians are frequently indefinite — traces negative for blocks 2/3/21 in three independent measurements (R04 15 probes, R03v2 50 probes, verification 100 probes different seed: −6,564 / −4,830 / −15,257 in v2; −8,163±1,749 / −6,491±1,126 / −12,577±2,292 in verification). Raw Hessian trace/directional curvature therefore misranks exactly the most sensitive blocks. This quantitatively confirms LLM-MQ's non-PSD objection on Qwen2.5-0.5B.
-- PSD surrogate (Fisher-directional S9, ρ=0.488) beats raw Hessian but still significantly below S3. Activation-weighted S1/S2 (ρ≈0.62) is the best cheap proxy; full-Cx adds nothing over diagonal here.
+- PSD surrogate (S9 chunk-level directional empirical Fisher (NOT diagonal), ρ=0.488) beats raw Hessian but still significantly below S3. Activation-weighted S1/S2 (ρ≈0.62) is the best cheap proxy; full-Cx adds nothing over diagonal here.
 
 **Q2 — Integer-only/dyadic:** dyadic ratio approximation error ≤9.5e-08; output error dominated by requantization rounding (A8 ≤1%); no INT32 overflow in study. No integer-only runtime built or claimed; RMSNorm/SwiGLU/RoPE integer path remains open (R05 operator-level only).
 
