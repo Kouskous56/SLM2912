@@ -88,6 +88,7 @@ Mirrors MEOW-MegaTok's claim format but **độc lập registry**.
 | R04v2 frontier + verification | Negative traces blocks 2/3/21 reproduced (100 probes, new seed); uniform5/7 eval32 = 0.113/0.0020 dominate mixed allocs at matched bytes; S3 best mixed allocator, S6 worst | runs/R04v2_raw.json |
 | FINAL synthesis | Q1 Hessian superiority refuted; H5 refuted; H4 small within-block interaction; H7 operator-level supported. See report. | runs/FINAL_SYNTHESIS_REPORT.md |
 | R06 MD05 audit+frontier (calib-fair/FP32/Lanczos/KL/GGN/diagFisher/D-matrix) | Raw Hessian still non-predictive on fair batch + holdout; B21 negative-trace robust (FP32+Lanczos), B2/B3 endpoint-indefinite but trace sign FP32-sensitive. KL/GGN best rho~0.79-0.81; S3 strong; diagFisher moderate. Oracle headroom exists but S3-calib MCKP does not stably beat uniform; random worst. | runs/R06_CHECKPOINT_REPORT.md + runs/R06_analysis.json |
+| R07 KL/GGN-as-allocator (MD05 follow-up) | Per-bit rho vs dNLL_eval: b4 KL/GGN/S3 ~0.79-0.81; degrades at higher bits (KL/GGN near 0 by b7, S3 more stable). Deployable allocators do not stably beat uniform: avg5 S3>KL/GGN>uniform; avg6 KL/GGN~uniform>S3; avg7 all ~uniform/noise. Oracle headroom exists but not captured stably. Random worst. | runs/R07_CHECKPOINT_REPORT.md + runs/R07_raw.json |
 
 
 ## 5c. Master Decision 05 (2026-12-30) + R06 status
