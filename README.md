@@ -1,87 +1,57 @@
-# SLM2912 — HAWQ-V3 + LLM quantization research
+# SLM2912 — Lượng tử hóa Qwen2.5-0.5B
 
-Project: SLM2912 (independent research project)  
-Owner: Khoa  
-Status: **ACTIVE RESEARCH COMPLETE (R00-R05, Master Decision 04)** — see `runs/FINAL_SYNTHESIS_REPORT.md`
+Dự án kiểm tra liệu thông tin từ ma trận Hessian, theo hướng HAWQ-V3, có giúp xác định khối nào cần giữ nhiều bit hơn khi lượng tử hóa mô hình ngôn ngữ nhỏ hay không. Các thí nghiệm từ R00 đến R07 tập trung vào hai câu hỏi.
 
----
+## Kết quả chính
 
-## 1. Mission
+### Khối nào nhạy với lượng tử hóa INT4?
 
-Nghiên cứu (và chuẩn bị thực thi) HAWQ-V3 — mixed-precision integer-only quantization — cho small language models (SLM):
+Ở [R03v2](runs/R03v2_CHECKPOINT_REPORT.md), thí nghiệm lượng tử hóa từng khối riêng lẻ rồi đo **ΔNLL**, mức thay đổi của log-likelihood âm trung bình trên mỗi token so với mô hình BF16. ΔNLL càng thấp thì kết quả càng tốt.
 
-- **(a)** Bằng chứng lưới (ILP + Hessian) có dự đoán mức suy giảm NLL tốt hơn phương pháp sensitivity hiện tại của MegaTok không?
-- **(b)** Integer-only inference: toàn bộ graph chỉ int-mul/add/bit-shift (không FP32, không integer division), trên SLM, trên RTX 4050/6GB.
+Trên 24 khối, mức tăng NLL đo trực tiếp bằng lượt chạy xuôi trên tập hiệu chuẩn (S3) dự đoán thứ hạng độ nhạy tốt hơn hai cách dùng Hessian. Hệ số tương quan hạng Spearman với ΔNLL trên tập đánh giá lần lượt là **0,803** cho S3, **0,131** cho vết Hessian trung bình và **0,293** cho độ cong theo hướng sai số lượng tử hóa.
 
-Dự án **tách biệt hoàn toàn** với MEOW-MegaTok: không nối harness, không nối registry, không share evidence/code. Chỉ dùng cùng **hardware** (RTX 4050, 6 GB, 16GB RAM, WSL2 Ubuntu 26.04) và cùng **principles** (evidence levels DOCUMENTED < SOURCE_CONFIRMED < RUNTIME_CONFIRMED, preregistration, registry, no fabrication).
+### Phân bổ số bit theo khối có lợi hơn dùng cùng số bit?
 
-**Novelty (corrected, NOT "first HAWQ on LLM"):** APTQ (Guan et al., 2024, arXiv:2402.14866) và các hướng liên quan đã áp dụng tư tưởng Hessian/second-order cho mixed-precision PTQ trên LLM. Novelty thực sự của SLM2912 là **đối chứng có kiểm soát** giữa curvature-based sensitivity (normalized average Hessian trace / top eigenvalue / directional HVP) và activation-based / forward-NLL sensitivity, trên SLM (Qwen2.5-0.5B), dưới cùng ngân sách bộ nhớ và chi phí profiling.
+[R07](runs/R07_CHECKPOINT_REPORT.md) cho phép mỗi khối dùng từ 4 đến 8 bit. Bảng dưới đây ghi ΔNLL trên tập đánh giá khi so sánh các phương án dưới cùng ngân sách bộ nhớ. In đậm là giá trị thấp nhất mỗi hàng.
 
-## 2. Target model (independent)
+| Ngân sách trung bình | Đồng đều | Theo S3 | Theo KL | Theo GGN |
+| --- | ---: | ---: | ---: | ---: |
+| 5 bit | 0,1131 | **0,0823** | 0,0967 | 0,0967 |
+| 6 bit | 0,0091 | 0,0131 | 0,0087 | **0,0083** |
+| 7 bit | 0,0020 | 0,0023 | **0,0008** | **0,0008** |
 
-| Field | Value |
-|---|---|
-| **ID** | `qwen2.5-0.5b` |
-| **HF ID** | `Qwen/Qwen2.5-0.5B` |
-| **Revision** | `060db6499f32faf8b98477b0a26969ef7d8b9987` |
-| **Params** | 0.49B (0.36B non-embedding) |
-| **Architecture** | transformers with RoPE, SwiGLU, RMSNorm (eps 1e-6), attention QKV bias, tied word embeddings |
-| **Layers** | 24 |
-| **Attention** | GQA 14 Q heads / 2 KV heads (head_dim 64) |
-| **Context** | 32,768 tokens (base; gen 8K) |
-| **Family** | Qwen2.5 (base) — **KHÁC** SmolLM2 của MegaTok |
-| **License** | Apache 2.0 |
-| **Local snapshot** | `D:\uit\SLM2912\models\hf\qwen2.5-0.5b` (R00 recovered, sha256 verified) |
+KL đo độ lệch giữa hai phân phối dự đoán trước và sau lượng tử hóa. GGN ước lượng độ cong theo hướng thay đổi của logits bằng ma trận Gauss–Newton tổng quát.
 
-**R00 (2026-12-29):** snapshot tải độc lập, verify sha256 `88C14255...` (988097824 bytes). Manifest: `evidence/R00_SNAPSHOT_RECOVERY_MANIFEST.json`. Không chạy pilot/inference; không sửa MegaTok.
+**Lợi ích phụ thuộc vào ngân sách và tập đánh giá.** Ở mức 5 bit, S3 dẫn đầu trên tập đánh giá, còn KL và GGN dẫn đầu trên tập kiểm tra độc lập. Ở mức 6–7 bit, chênh lệch trên tập đánh giá rất nhỏ. Chưa có phương pháp phân bổ nào vượt phương án đồng đều một cách ổn định.
 
-## 3. Deliverables
+## Phạm vi thí nghiệm
 
-- **Literature**: `literature/` (HAWQ-V2/V3, integer-only, mixed-precision, hessian-sensitivity, P0 notes)
-- **Design**: `spec/DESIGN.md` (estimators, factorial, hybrid direction, SLM risks)
-- **Registry**: `registry/REGISTRY.md` (H1–H7 DRAFT, gates, frozen params)
-- **Models**: `registry/MODELS.json` (revision-pinned)
-- **Docs**: `CHARTER.md`, `RESEARCH_MAP.md`, `AGENTS.md`, `harness/spec/HARNESS_SKELETON.md`
+- **Mô hình** [Qwen2.5-0.5B](registry/MODELS.json) bản cơ sở, 24 khối, 7 phép chiếu mỗi khối.
+- **Dữ liệu** WikiText-2 Raw. R07 dùng 8 đoạn từ tập validation để hiệu chuẩn, 32 đoạn đầu của tập test để đánh giá và 32 đoạn tiếp theo để kiểm tra độc lập. Mỗi đoạn dài 256 token.
+- **Lượng tử hóa** Đối xứng theo nhóm 128 trọng số. Mã mô phỏng lượng tử hóa rồi giải lượng tử về BF16 để đo NLL. Ngân sách tính theo dung lượng trọng số đóng gói và hệ số tỉ lệ FP16.
+- **Giới hạn** Kết quả chỉ áp dụng cho cấu hình trên. R05 khảo sát phép nhân và dịch bit ở cấp toán tử. Suy luận hoàn toàn bằng số nguyên cho cả mô hình vẫn là hướng nghiên cứu mở.
 
-## 4. Constraints (local, hardware)
+## Chạy thử trên Windows
 
-- 1 resident local model at a time trên 6 GB RTX 4050.
-- No paid API benches. Không unreviewed remote install scripts.
-- One writer per file. Keep Pi/OpenCode configs isolated.
-- No model-in-flight sharing with concurrent MegaTok/Harness-Lab runner.
-- Không modify MEOW-MegaTok/MEOW-Harness-Lab.
+Môi trường [R02](runs/R02_baseline_qualification.json) dùng Python 3.11.9, PyTorch 2.9.1+cu126 và Transformers 5.17.0 trên RTX 4050 6 GB. Chạy từ thư mục gốc của repo trong PowerShell.
 
-## 5. Evidence rules
+```powershell
+python src/math_verification.py --out scratch/math.json
+```
 
-- Evidence Level: `DOCUMENTED < SOURCE_CONFIRMED < RUNTIME_CONFIRMED`. Never promote a claim across levels without evidence.
-- Registry claims: độc lập, có evidence tag. `UNVERIFIED`/`UNSUPPORTED` là câu trả lời hợp lệ.
-- Failing/negative findings được preserve.
+Lệnh trên kiểm tra các phép tính Hessian và sai số lượng tử hóa trên ví dụ nhỏ, không cần tải mô hình.
 
-## 6. Non-goals (v0.1)
+Để chạy R07, cần GPU CUDA, thêm `datasets` và `huggingface_hub`, cùng bản mô hình cục bộ theo [giao thức R07](spec/R07_PROTOCOL_FROZEN.md).
 
-- Không triển khai TVM.
-- Không dùng 7B models.
-- Không tạo HCMARO/MEOW Research Harness mới.
-- Không modify MEOW projects.
-- Không ghi nhầm additive sensitivity thành lower bound (additive = ADDITIVE_PROXY).
+```powershell
+python src/r07_klggn_allocator.py --model-path models/hf/qwen2.5-0.5b --out scratch/r07.json
+```
 
-## 7. Next gates
+Script truy vấn Hugging Face để lấy phiên bản WikiText-2 mới nhất. Khi đối chiếu với [kết quả gốc](runs/R07_raw.json), kiểm tra xem trường `dataset_revision` có khớp với `b08601e04326c79dfdd32d625aee71d232d685c3` hay không.
 
-- G1: Literatures confirmed (P0 abstracts verified; LLM-MQ PDF + full reads pending)
-- G2: Qwen2.5-0.5B model card + revision pin confirmed (R00 done; card fields pending)
-- G3: ILP objective spec confirmed (paper-accurate draft in DESIGN.md)
-- G4: Integer-only inference spec confirmed (design-level)
-- G5: Pilot execution (**NOT APPROVED**)
+## Tài liệu và mã nguồn
 
-## 8. Status (interim review)
-
-| Dimension | Status |
-|---|---|
-| Model selection | Keep Qwen2.5-0.5B @ revision 060db6499f32faf8b98477b0a26969ef7d8b9987 |
-| Snapshot integrity | **RECOVERED (R00, 2026-12-29)** — sha256 88C14255... verified; manifest written |
-| Literature coverage | IN PROGRESS — R01 matrix/gaps drafted (`spec/R01_LITERATURE_MATRIX_AND_GAPS.md`); APTQ+inter-layer-deps+SliM-LLM+I-BERT HTML deep-read done; LLM-MQ PDF still unread |
-| Mathematical formulation | IN PROGRESS — corrected: HAWQ-V3 uses average Hessian trace (HAWQ-V2 Eq. 2.11), ILP Eqs 8–11, dyadic INT32+shift |
-| Hypotheses | DRAFT — H1–H7; hybrid tracked as direction only |
-| Preregistration | NOT FROZEN |
-| G5 execution | **NOT APPROVED** |
-
+- [Tổng hợp R00–R05](runs/FINAL_SYNTHESIS_REPORT.md) — từ kiểm tra mô hình đến phân bổ bit và phép toán số nguyên.
+- [Báo cáo R06](runs/R06_CHECKPOINT_REPORT.md) — kiểm tra Hessian, Fisher và độ ổn định của kết quả.
+- [Báo cáo R07](runs/R07_CHECKPOINT_REPORT.md) — so sánh các phương án phân bổ bit trên tập đánh giá và tập kiểm tra độc lập.
+- [Mã thí nghiệm](src/) · [Giao thức](spec/) · [Báo cáo và số liệu](runs/) · [Tổng quan tài liệu](literature/)
