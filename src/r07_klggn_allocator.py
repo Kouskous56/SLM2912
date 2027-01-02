@@ -1,9 +1,12 @@
 import argparse, gc, hashlib, json, os, random, time
+from importlib.metadata import version
+
 import torch
 import torch.nn.functional as F
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 PROJS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+DATASET_REVISION = "b08601e04326c79dfdd32d625aee71d232d685c3"
 SEQ = 256
 BITS_GRID = [4, 5, 6, 7, 8]
 
@@ -105,12 +108,10 @@ def main():
     torch.backends.cuda.enable_mem_efficient_sdp(False)
     torch.backends.cuda.enable_math_sdp(True)
 
-    from huggingface_hub import HfApi
-    ds_rev = HfApi().dataset_info("Salesforce/wikitext").sha
     tok = AutoTokenizer.from_pretrained(args.model_path, local_files_only=True, use_fast=True)
-    calib, chash = get_chunks(tok, "validation", 0, 8, ds_rev)
-    evalc, ehash = get_chunks(tok, "test", 0, 32, ds_rev)
-    holdout, hhash = get_chunks(tok, "test", 32, 64, ds_rev)
+    calib, chash = get_chunks(tok, "validation", 0, 8, DATASET_REVISION)
+    evalc, ehash = get_chunks(tok, "test", 0, 32, DATASET_REVISION)
+    holdout, hhash = get_chunks(tok, "test", 32, 64, DATASET_REVISION)
 
     model = AutoModelForCausalLM.from_pretrained(args.model_path, local_files_only=True, dtype=dtype, attn_implementation="eager").to(device)
     model.eval()
@@ -120,7 +121,7 @@ def main():
     base_eval = eval_nll(model, evalc, device)
     base_calib = eval_nll(model, calib, device)
     base_holdout = eval_nll(model, holdout, device)
-    print(f"base_eval={base_eval:.6f} base_calib={base_calib:.6f} base_holdout={base_holdout:.6f} rev={ds_rev}", flush=True)
+    print(f"base_eval={base_eval:.6f} base_calib={base_calib:.6f} base_holdout={base_holdout:.6f} rev={DATASET_REVISION}", flush=True)
 
     D = {}
     costs = {}
@@ -226,7 +227,11 @@ def main():
         "status": "OK",
         "protocol": "spec/R07_PROTOCOL_FROZEN.md",
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-        "dataset_revision": ds_rev,
+        "dataset_revision": DATASET_REVISION,
+        "library_versions": {
+            package: version(package)
+            for package in ("torch", "transformers", "datasets", "huggingface_hub")
+        },
         "hashes": {"calib": chash, "eval32": ehash, "holdout": hhash},
         "base_eval": base_eval,
         "base_calib": base_calib,

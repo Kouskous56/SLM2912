@@ -47,7 +47,7 @@ Lệnh trên kiểm tra các phép tính Hessian và sai số lượng tử hóa
 python src/r07_klggn_allocator.py --model-path models/hf/qwen2.5-0.5b --out scratch/r07.json
 ```
 
-Script truy vấn Hugging Face để lấy phiên bản WikiText-2 mới nhất. Khi đối chiếu với [kết quả gốc](runs/R07_raw.json), kiểm tra xem trường `dataset_revision` có khớp với `b08601e04326c79dfdd32d625aee71d232d685c3` hay không.
+Script dùng đúng phiên bản WikiText-2 `b08601e04326c79dfdd32d625aee71d232d685c3` theo giao thức R07. Tệp kết quả mới ghi phiên bản thư viện trong `library_versions`. Khi đối chiếu với [kết quả gốc](runs/R07_raw.json), kiểm tra `dataset_revision` và mã SHA-256 trong `hashes` của từng tập dữ liệu.
 
 ## Tài liệu và mã nguồn
 
